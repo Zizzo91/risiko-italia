@@ -1,0 +1,218 @@
+/* ============================================================================
+ * Risiko Italia — mappa SVG interattiva (zoom, pan, selezione, armie, ponti)
+ * ========================================================================== */
+(function (root) {
+  'use strict';
+  const NS = 'http://www.w3.org/2000/svg';
+
+  function el(tag, attrs = {}) {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+    return n;
+  }
+  function colorOf(state, owner) {
+    if (owner === null || owner === undefined) return '#22314a';
+    const p = state.players[owner];
+    return (root.RisikoEngine.PLAYER_COLORS.find(c => c.id === (p && p.color)) || { hex: '#94a3b8' }).hex;
+  }
+
+  function createMap(svg, onTerrClick) {
+    let scope = null;
+    let state = null;
+    let base = [0, 0, 1000, 800];
+    let vb = base.slice();
+    let hl = { sel: null, targets: [], friends: [], dim: [] };
+    let nodeById = new Map();
+    let labelNodes = new Map();
+    let badgeNodes = new Map();
+    let unit = 1;
+
+    const gSea = el('g', { class: 'layer-sea' });
+    const gTerr = el('g', { class: 'layer-terr' });
+    const gLabel = el('g', { class: 'layer-label' });
+    const gBadge = el('g', { class: 'layer-badge' });
+    svg.append(gSea, gTerr, gLabel, gBadge);
+
+    function applyViewBox() {
+      svg.setAttribute('viewBox', vb.map(n => n.toFixed(2)).join(' '));
+      unit = vb[2] / Math.max(1, svg.clientWidth || 1000);
+      const dense = scope && scope.level === 'comuni';
+      const zoomRatio = vb[2] / base[2];
+      const fontPx = 11 * unit;
+      for (const t of scope ? scope.territories : []) {
+        const show = !dense || zoomRatio < 0.52 || t.area > base[2] * 0.006;
+        const lb = labelNodes.get(t.id);
+        if (lb) {
+          lb.setAttribute('font-size', fontPx.toFixed(2));
+          lb.style.display = show ? '' : 'none';
+        }
+        const b = badgeNodes.get(t.id);
+        if (b) {
+          const r = Math.max(5.5, (dense && zoomRatio > 0.5 ? 10 : dense ? 7 : 11)) * unit;
+          b.circle.setAttribute('r', r.toFixed(2));
+          b.circle.setAttribute('cx', t.label[0]);
+          b.circle.setAttribute('cy', t.label[1] - (show ? r * 1.15 : 0));
+          b.text.setAttribute('x', t.label[0]);
+          b.text.setAttribute('y', t.label[1] - (show ? r * 1.15 : 0));
+          b.text.setAttribute('font-size', (r * 1.05).toFixed(2));
+        }
+      }
+    }
+
+    function setScope(sc) {
+      scope = sc;
+      base = sc.viewBox.slice();
+      vb = base.slice();
+      gSea.replaceChildren(); gTerr.replaceChildren(); gLabel.replaceChildren(); gBadge.replaceChildren();
+      nodeById = new Map(); labelNodes = new Map(); badgeNodes = new Map();
+
+      // Ponti marittimi
+      for (const [a, b] of (sc.sea || [])) {
+        const ta = sc.territories.find(t => t.id === a), tb = sc.territories.find(t => t.id === b);
+        if (!ta || !tb) continue;
+        const x1 = ta.label[0], y1 = ta.label[1], x2 = tb.label[0], y2 = tb.label[1];
+        gSea.append(el('line', { x1, y1, x2, y2, class: 'sea-link' }));
+        const icon = el('text', { x: (x1 + x2) / 2, y: (y1 + y2) / 2, class: 'sea-icon', fill: '#e2b765' });
+        icon.textContent = '⛵';
+        gSea.append(icon);
+      }
+
+      for (const t of sc.territories) {
+        const path = el('path', {
+          d: t.d, class: 'terr', 'data-id': t.id,
+          fill: '#22314a', stroke: 'rgba(226,183,101,.32)', 'stroke-linejoin': 'round'
+        });
+        path.addEventListener('click', e => {
+          e.stopPropagation();
+          if (dragMoved) return;
+          if (onTerrClick) onTerrClick(t.id);
+        });
+        gTerr.append(path);
+        nodeById.set(t.id, path);
+
+        const label = el('text', { x: t.label[0], y: t.label[1], class: 'terr-label' });
+        label.textContent = sc.level === 'comuni' ? t.name : t.name;
+        gLabel.append(label);
+        labelNodes.set(t.id, label);
+
+        const g = el('g', { class: 'army-badge', style: 'display:none' });
+        const circle = el('circle', { r: 10, fill: '#0b1322' });
+        const text = el('text', { y: 0.5 });
+        g.append(circle, text);
+        gBadge.append(g);
+        badgeNodes.set(t.id, { g, circle, text });
+      }
+      // Z-order: piccoli territori sopra i grandi per essere cliccabili
+      const sorted = sc.territories.slice().sort((a, b) => b.area - a.area);
+      for (const t of sorted) gTerr.append(nodeById.get(t.id));
+      applyViewBox();
+    }
+
+    function setState(st, highlights) {
+      state = st;
+      if (highlights) hl = highlights;
+      if (!scope || !state) return;
+      const targets = new Set(hl.targets || []);
+      const friends = new Set(hl.friends || []);
+      const dim = new Set(hl.dim || []);
+      for (const t of scope.territories) {
+        const owner = state.owner[t.id];
+        const path = nodeById.get(t.id);
+        path.setAttribute('fill', colorOf(state, owner));
+        path.setAttribute('fill-opacity', owner === null ? '.78' : '.86');
+        path.classList.toggle('sel', hl.sel === t.id);
+        path.classList.toggle('target', targets.has(t.id));
+        path.classList.toggle('friend', friends.has(t.id));
+        path.classList.toggle('dim', dim.has(t.id));
+
+        const badge = badgeNodes.get(t.id);
+        const n = state.armies[t.id] || 0;
+        if (owner !== null && n > 0) {
+          badge.g.style.display = '';
+          badge.circle.setAttribute('fill', '#0b1322');
+          badge.circle.setAttribute('stroke', colorOf(state, owner));
+          badge.text.textContent = n > 999 ? (n / 1000).toFixed(1) + 'k' : String(n);
+        } else {
+          badge.g.style.display = 'none';
+        }
+      }
+      applyViewBox();
+    }
+
+    function zoomBy(factor, cx, cy) {
+      const c = cx === undefined ? vb[0] + vb[2] / 2 : cx;
+      const d = cy === undefined ? vb[1] + vb[3] / 2 : cy;
+      const maxW = base[2] * 1.35, minW = base[2] / 9;
+      const newW = Math.min(maxW, Math.max(minW, vb[2] / factor));
+      const ratio = newW / vb[2];
+      const nx = c - (c - vb[0]) * ratio;
+      const ny = d - (d - vb[1]) * ratio;
+      vb = [nx, ny, newW, vb[3] * ratio];
+      clamp();
+      applyViewBox();
+    }
+    function clamp() {
+      const padX = base[2] * 0.3, padY = base[3] * 0.3;
+      vb[0] = Math.min(base[0] + base[2] - vb[2] * 0.12, Math.max(base[0] - vb[2] * 0.12, vb[0]));
+      vb[1] = Math.min(base[1] + base[3] - vb[3] * 0.12, Math.max(base[1] - vb[3] * 0.12, vb[1]));
+      if (vb[2] > base[2] + padX) vb[0] = base[0] - (vb[2] - base[2]) / 2;
+      if (vb[3] > base[3] + padY) vb[1] = base[1] - (vb[3] - base[3]) / 2;
+    }
+    function fit() { vb = base.slice(); applyViewBox(); }
+    function focus(id) {
+      const t = scope && scope.territories.find(x => x.id === id);
+      if (!t) return;
+      vb[0] = t.label[0] - vb[2] / 2;
+      vb[1] = t.label[1] - vb[3] / 2;
+      clamp(); applyViewBox();
+    }
+
+    // Interazione mouse / touch
+    let dragging = false, dragMoved = false, lastX = 0, lastY = 0, downAt = 0;
+    function clientToData(clientX, clientY) {
+      const pt = svg.createSVGPoint();
+      pt.x = clientX; pt.y = clientY;
+      const m = svg.getScreenCTM();
+      return m ? pt.matrixTransform(m.inverse()) : { x: 0, y: 0 };
+    }
+    svg.addEventListener('pointerdown', e => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      dragging = true; dragMoved = false;
+      lastX = e.clientX; lastY = e.clientY; downAt = Date.now();
+      svg.classList.add('panning');
+      svg.setPointerCapture(e.pointerId);
+    });
+    svg.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      if (Math.abs(dx) + Math.abs(dy) > 3) dragMoved = true;
+      const rect = svg.getBoundingClientRect();
+      const sx = vb[2] / Math.max(1, rect.width), sy = vb[3] / Math.max(1, rect.height);
+      vb[0] -= dx * sx; vb[1] -= dy * sy;
+      clamp(); applyViewBox();
+      lastX = e.clientX; lastY = e.clientY;
+    });
+    svg.addEventListener('pointerup', e => {
+      dragging = false;
+      svg.classList.remove('panning');
+      try { svg.releasePointerCapture(e.pointerId); } catch (_) {}
+      if (!dragMoved && Date.now() - downAt < 350) {
+        const p = clientToData(e.clientX, e.clientY);
+        // click su vuoto: nessuna selezione
+        if (onTerrClick && !document.elementFromPoint(e.clientX, e.clientY)?.classList?.contains('terr')) {
+          onTerrClick(null);
+        }
+      }
+      setTimeout(() => { dragMoved = false; }, 30);
+    });
+    svg.addEventListener('wheel', e => {
+      e.preventDefault();
+      const p = clientToData(e.clientX, e.clientY);
+      zoomBy(e.deltaY < 0 ? 1.18 : 1 / 1.18, p.x, p.y);
+    }, { passive: false });
+
+    return { setScope, setState, setHighlights: h => setState(state, h), zoomBy, fit, focus, getScope: () => scope };
+  }
+
+  root.RisikoMap = { createMap };
+})(window);

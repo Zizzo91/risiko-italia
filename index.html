@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070c16">
+  <meta name="description" content="Risiko Italia: conquista regioni, province e comuni d'Italia. Regole classiche di Risiko, solo contro il PC o online con gli amici.">
+  <title>Risiko Italia · Il Grande Atlante</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>
+  <script src="config/supabase-config.js" defer></script>
+  <script src="js/engine.js" defer></script>
+  <script src="js/scope.js" defer></script>
+  <script src="js/map.js" defer></script>
+  <script src="js/cloud.js" defer></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+
+<!-- ───────────────────────── HOME ───────────────────────── -->
+<section id="view-home" class="view">
+  <div class="home-wrap">
+    <div class="hero">
+      <div class="hero-crest">⚔️</div>
+      <h1>RISIKO ITALIA</h1>
+      <p class="sub">Dalle Alpi alle isole: regioni, province e comuni della Penisola in una guerra di strategia, dadi e alleanze.</p>
+      <div class="rule"></div>
+    </div>
+    <div class="home-grid">
+      <button class="card entry featured" id="btn-new">
+        <span class="arrow">→</span><span class="ico">🗺️</span>
+        <h2>Nuova partita</h2>
+        <p>Scegli il teatro: tutte le regioni, le province di una regione, i comuni di una o due province vicine. Gioca da solo contro il PC o passa e gioca.</p>
+      </button>
+      <button class="card entry" id="btn-online">
+        <span class="arrow">→</span><span class="ico">🌐</span>
+        <h2>Gioca online</h2>
+        <p>Crea una stanza con un codice e invita gli amici, oppure entra in una partita aperta. Turni salvati e sincronizzati in tempo reale.</p>
+      </button>
+      <button class="card entry" id="btn-tutorial">
+        <span class="arrow">→</span><span class="ico">📜</span>
+        <h2>Il tutorial</h2>
+        <p>Non conosci Risiko? Trova qui tutte le regole, i dadi, le carte, i bonus di gruppo e i consigli per le prime mosse.</p>
+      </button>
+    </div>
+    <div class="home-foot">
+      <span><i class="status-dot" id="cloud-dot"></i> <span id="cloud-status">Connessione…</span></span>
+      <span id="account-slot"></span>
+      <span>Confini ISTAT 2026 · 20 regioni · 110 province · 7.895 comuni</span>
+    </div>
+  </div>
+</section>
+
+<!-- ───────────────────────── SETUP ───────────────────────── -->
+<section id="view-setup" class="view hidden page">
+  <div class="page-bar">
+    <button class="btn btn-sm" data-back="home">← Indietro</button>
+    <h2>Allestisci la campagna</h2>
+    <span class="spacer"></span>
+    <span class="pill" id="setup-mode-pill">Solo vs PC</span>
+  </div>
+  <div class="page-body"><div class="page-inner setup-grid">
+    <div class="card" style="padding:22px">
+      <div class="step">
+        <h3 class="step-title"><span class="step-num">1</span> Teatro di guerra</h3>
+        <div class="opt-grid" id="level-opts">
+          <button class="opt sel" data-level="regioni"><span class="ico">🗺️</span><b>Regioni</b><small>20 territori · la grande Italia</small></button>
+          <button class="opt" data-level="province"><span class="ico">🏛️</span><b>Province</b><small>4–12 province di una regione</small></button>
+          <button class="opt" data-level="comuni"><span class="ico">🏘️</span><b>Comuni</b><small>Una o due province vicine</small></button>
+        </div>
+        <div class="selectors">
+          <div class="field" id="reg-wrap"><label for="sel-reg">Regione</label><select id="sel-reg"></select></div>
+          <div class="field hidden" id="prov-wrap"><label for="sel-prov">Provincia</label><select id="sel-prov"></select></div>
+          <div class="field hidden" id="prov2-wrap"><label for="sel-prov2">Seconda provincia (opzionale)</label><select id="sel-prov2"></select></div>
+          <div class="field hidden" id="pair-wrap"><label for="sel-pair">Modalità comuni</label><select id="sel-pair"><option value="1">Una sola provincia</option><option value="2">Due province vicine</option></select></div>
+        </div>
+      </div>
+
+      <div class="step">
+        <h3 class="step-title"><span class="step-num">2</span> Modalità e giocatori</h3>
+        <div class="opt-grid" id="mode-opts">
+          <button class="opt sel" data-mode="ai"><span class="ico">🤖</span><b>Solo vs PC</b><small>Sfida uno o più avversari automatici</small></button>
+          <button class="opt" data-mode="hotseat"><span class="ico">🎲</span><b>Passa e gioca</b><small>Più persone, stesso schermo</small></button>
+          <button class="opt" data-mode="online"><span class="ico">🌐</span><b>Online</b><small>Crea una stanza con codice</small></button>
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label for="sel-count">Numero di giocatori · <span id="start-armies-label">35 armie iniziali</span></label>
+          <select id="sel-count"><option value="2">2 giocatori · 40 armie</option><option value="3" selected>3 giocatori · 35 armie</option><option value="4">4 giocatori · 30 armie</option><option value="5">5 giocatori · 25 armie</option><option value="6">6 giocatori · 20 armie</option></select>
+        </div>
+        <div class="player-rows" id="player-rows" style="margin-top:12px"></div>
+      </div>
+
+      <div class="step" style="margin-bottom:0">
+        <h3 class="step-title"><span class="step-num">3</span> Regole opzionali</h3>
+        <div class="toggle-row">
+          <div class="t"><b>Missioni segrete</b><small>Vinci completando la tua missione oppure dominando tutte le terre</small></div>
+          <button class="switch" id="toggle-missions" role="switch" aria-checked="false"><i></i></button>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:22px;justify-content:flex-end">
+        <button class="btn" data-back="home">Annulla</button>
+        <button class="btn btn-primary btn-lg" id="btn-start">⚔️ Inizia la partita</button>
+      </div>
+    </div>
+
+    <div class="card preview" id="setup-preview">
+      <span class="kicker">Anteprima teatro</span>
+      <h3 id="prev-label">Italia · Regioni</h3>
+      <div class="tiny muted" id="prev-sub">Confini ISTAT 2026</div>
+      <svg id="prev-svg" viewBox="0 0 1000 820" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="preview-stats">
+        <div class="stat"><b id="prev-terr">20</b><span>Territori</span></div>
+        <div class="stat"><b id="prev-groups">5</b><span>Gruppi bonus</span></div>
+        <div class="stat"><b id="prev-adj">31</b><span>Confini</span></div>
+        <div class="stat"><b id="prev-sea">2</b><span>Ponti marittimi</span></div>
+      </div>
+      <div class="tiny muted" id="prev-groups-list" style="margin-top:12px"></div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ───────────────────────── ONLINE LOBBY ───────────────────────── -->
+<section id="view-lobby" class="view hidden page">
+  <div class="page-bar">
+    <button class="btn btn-sm" data-back="home">← Indietro</button>
+    <h2>Sala online</h2>
+    <span class="spacer"></span>
+    <span id="lobby-user" class="tiny muted"></span>
+    <button class="btn btn-sm" id="btn-signout" style="display:none">Esci</button>
+  </div>
+  <div class="page-body"><div class="page-inner">
+    <div class="card auth-box" id="auth-box">
+      <span class="kicker">Account Risiko Italia</span>
+      <h3>Accedi per giocare online</h3>
+      <p class="muted tiny" style="margin:0 0 18px">Email e password: lo stesso account ti permette di ritrovare le tue partite da qualsiasi dispositivo.</p>
+      <div id="auth-form">
+        <div class="field" style="margin-bottom:10px"><label for="auth-email">Email</label><input id="auth-email" type="email" autocomplete="email" placeholder="nome@esempio.it"></div>
+        <div class="field" style="margin-bottom:14px"><label for="auth-pass">Password</label><input id="auth-pass" type="password" autocomplete="current-password" placeholder="Almeno 6 caratteri"></div>
+        <div class="field hidden" id="auth-name-wrap" style="margin-bottom:14px"><label for="auth-name">Nome del comandante</label><input id="auth-name" type="text" maxlength="32" placeholder="Il tuo nome in partita"></div>
+        <button class="btn btn-primary" id="btn-auth" style="width:100%">Accedi</button>
+        <p class="tiny muted" style="text-align:center;margin:12px 0 0">
+          Non hai un account? <button id="btn-switch-auth" style="color:var(--gold-hi);font-weight:700">Registrati</button>
+        </p>
+      </div>
+    </div>
+
+    <div id="lobby-content" class="hidden">
+      <div class="lobby-grid">
+        <div class="card" style="padding:22px">
+          <span class="kicker">Entra con codice</span>
+          <h3 style="margin:6px 0 12px;font:600 22px var(--display);color:var(--gold-hi)">Unisciti a una partita</h3>
+          <div style="display:flex;gap:8px">
+            <input id="join-code" class="field-input" style="flex:1;background:rgba(7,12,22,.65);border:1px solid var(--line2);border-radius:11px;padding:11px 13px;text-transform:uppercase;letter-spacing:3px;font-weight:700" placeholder="ES. AB12CD" maxlength="8">
+            <button class="btn btn-primary" id="btn-join">Entra</button>
+          </div>
+          <hr style="border:0;border-top:1px solid var(--line);margin:20px 0">
+          <span class="kicker">Le tue partite</span>
+          <div class="game-list" id="online-games"></div>
+        </div>
+        <div class="card" style="padding:22px">
+          <span class="kicker">Nuova stanza online</span>
+          <h3 style="margin:6px 0 12px;font:600 22px var(--display);color:var(--gold-hi)">Invita gli amici</h3>
+          <p class="muted tiny" style="margin:0 0 14px">Configura il teatro e il numero di posti, poi condividi il codice stanza con gli altri giocatori. Puoi aggiungere anche uno o più PC.</p>
+          <div class="selectors" style="grid-template-columns:1fr 1fr;margin:0 0 12px">
+            <div class="field"><label for="on-level">Livello</label><select id="on-level"><option value="regioni">Regioni</option><option value="province">Province</option><option value="comuni">Comuni</option></select></div>
+            <div class="field"><label for="on-scope">Teatro</label><select id="on-scope"></select></div>
+          </div>
+          <div class="selectors" style="grid-template-columns:1fr 1fr;margin:0 0 12px">
+            <div class="field"><label for="on-count">Giocatori umani + PC</label><select id="on-count"><option value="2">2 partecipanti</option><option value="3" selected>3 partecipanti</option><option value="4">4 partecipanti</option><option value="5">5 partecipanti</option><option value="6">6 partecipanti</option></select></div>
+            <div class="field"><label for="on-ai">Avversari PC</label><select id="on-ai"><option value="0" selected>Nessuno</option><option value="1">1 PC</option><option value="2">2 PC</option><option value="3">3 PC</option></select></div>
+          </div>
+          <div class="toggle-row" style="margin-bottom:14px">
+            <div class="t"><b>Missioni segrete</b><small>Opzionali</small></div>
+            <button class="switch" id="on-missions" role="switch" aria-checked="false"><i></i></button>
+          </div>
+          <button class="btn btn-primary btn-lg" id="btn-create-online" style="width:100%">➕ Crea stanza</button>
+        </div>
+      </div>
+
+      <div class="card" id="room-panel" style="margin-top:18px;padding:22px;display:none">
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+          <div><span class="kicker">Codice stanza</span><div class="code-box" style="margin-top:6px"><span class="code" id="room-code">------</span><button class="btn btn-sm" id="btn-copy">Copia</button></div></div>
+          <div style="flex:1;min-width:220px"><span class="kicker" id="room-scope-label">Teatro</span><div class="tiny muted" id="room-info">In attesa di giocatori…</div></div>
+          <button class="btn btn-primary" id="btn-room-start">⚔️ Avvia partita</button>
+          <button class="btn btn-danger btn-sm" id="btn-room-leave">Abbandona</button>
+        </div>
+        <div class="seats" id="room-seats"></div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ───────────────────────── TUTORIAL ───────────────────────── -->
+<section id="view-tutorial" class="view hidden page">
+  <div class="page-bar">
+    <button class="btn btn-sm" data-back="home">← Indietro</button>
+    <h2>Il manuale del comandante</h2>
+    <span class="spacer"></span>
+    <button class="btn btn-sm btn-primary" id="tut-play">⚔️ Gioca ora</button>
+  </div>
+  <div class="page-body"><div class="page-inner">
+    <div class="tut-tabs" id="tut-tabs">
+      <button class="tut-tab sel" data-tab="base">Le basi</button>
+      <button class="tut-tab" data-tab="turn">Il turno</button>
+      <button class="tut-tab" data-tab="dice">Dadi &amp; battaglie</button>
+      <button class="tut-tab" data-tab="cards">Carte</button>
+      <button class="tut-tab" data-tab="italia">Risiko Italia</button>
+      <button class="tut-tab" data-tab="tips">Strategia</button>
+    </div>
+    <div class="card tut-article" id="tut-content" style="padding:26px 30px"></div>
+  </div></div>
+</section>
+
+<!-- ───────────────────────── GAME ───────────────────────── -->
+<section id="view-game" class="view hidden">
+  <div class="topbar">
+    <div class="brand"><span>⚔️</span> Risiko Italia</div>
+    <div class="turn-chip" id="top-turn"></div>
+    <span class="spacer"></span>
+    <span class="tiny muted" id="top-scope"></span>
+    <button class="icon-btn" id="btn-help" title="Regole">📜</button>
+    <button class="icon-btn" id="btn-exit" title="Esci dalla partita">✕</button>
+  </div>
+  <div class="board">
+    <aside class="side left">
+      <div class="side-scroll">
+        <h4 class="side-title">Comandanti</h4>
+        <div id="players-panel"></div>
+        <h4 class="side-title" style="margin-top:18px">Gruppi &amp; bonus</h4>
+        <div id="groups-panel"></div>
+        <div id="mission-panel"></div>
+      </div>
+    </aside>
+    <main class="stage" id="stage">
+      <svg id="mapSvg" preserveAspectRatio="xMidYMid meet"></svg>
+      <div class="map-banner" id="map-banner"><span class="phase-dot"></span><span id="banner-text"></span></div>
+      <div id="battle-pop" class="card battle-pop hidden"></div>
+      <div class="map-controls">
+        <button id="zoom-in" title="Ingrandisci">＋</button>
+        <button id="zoom-out" title="Riduci">−</button>
+        <button id="zoom-fit" title="Vista intera">⛶</button>
+      </div>
+      <div class="map-legend">Trascina per spostare · rotella per zoom · tocca un territorio</div>
+      <svg class="compass" viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="none" stroke="#e2b765" stroke-width="2"/><path d="M50 8 L58 50 L50 92 L42 50 Z" fill="#e2b765"/><path d="M50 50 L58 50 L50 92 Z" fill="#7c5d26"/><text x="50" y="48" text-anchor="middle" font-size="14" font-weight="800" fill="#070c16">N</text></svg>
+    </main>
+    <aside class="side right">
+      <div class="side-scroll">
+        <h4 class="side-title">Azioni</h4>
+        <div id="action-panel"></div>
+        <h4 class="side-title" style="margin-top:16px">Le tue carte</h4>
+        <div class="action-box" id="cards-panel"></div>
+        <h4 class="side-title" style="margin-top:4px">Diario di guerra</h4>
+        <div class="log-list" id="log-panel"></div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+
+</body>
+</html>
