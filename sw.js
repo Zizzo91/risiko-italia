@@ -1,5 +1,5 @@
 /* Risiko Italia — Service Worker (app shell + cache on demand per gli asset) */
-const CACHE = 'risiko-italia-v3';
+const CACHE = 'risiko-italia-v4';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/style.css',
   './config/supabase-config.js', './js/engine.js', './js/scope.js',
@@ -29,7 +29,7 @@ self.addEventListener('fetch', e => {
           if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
           return res;
         }))
-      : fetch(req).then(res => {
+      : fetch(req, { cache: 'no-cache' }).then(res => {
           if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)); }
           return res;
         }).catch(() => caches.match(req))
