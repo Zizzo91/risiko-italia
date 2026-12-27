@@ -24,7 +24,7 @@
     previewScope: null, previewKey: '',
     scope: null, state: null, gameId: null, roomId: null,
     session: null, mySeat: null,
-    channel: null, playersChannel: null,
+    channel: null, playersChannel: null, roomPoll: null, gamePoll: null,
     map: null,
     sel: null, dice: 3, tradeSel: [], actionMode: 'normal',
     reinforceQty: 0, fortifyQty: 0, conquerQty: 0,
@@ -489,7 +489,10 @@
       toast('Sei entrato nella stanza!');
     } catch (err) { toast(err.message, true); }
   }
+  function stopRoomPoll() { if (A.roomPoll) { clearInterval(A.roomPoll); A.roomPoll = null; } }
+  function stopGamePoll() { if (A.gamePoll) { clearInterval(A.gamePoll); A.gamePoll = null; } }
   async function showRoom(gameId) {
+    stopRoomPoll(); stopGamePoll();
     A.roomId = gameId;
     const g = await C.getGame(gameId);
     if (!g) return toast('Stanza non trovata', true);
@@ -506,6 +509,19 @@
         await openOnlineGame(gameId);
       }
     });
+    // Rete di sicurezza: se il canale realtime non è ancora attivo quando un amico entra
+    A.roomPoll = setInterval(async () => {
+      if (!A.roomId) return stopRoomPoll();
+      try {
+        const cur = await C.getGame(A.roomId);
+        if (!cur || cur.status !== 'waiting') {
+          stopRoomPoll();
+          if (cur && cur.state) await openOnlineGame(A.roomId);
+          return;
+        }
+        await refreshRoom();
+      } catch (_) {}
+    }, 2200);
   }
   async function refreshRoom() {
     if (!A.roomId) return;
@@ -542,6 +558,7 @@
     } catch (err) { toast(err.message, true); }
   }
   async function leaveOnlineRoom() {
+    stopRoomPoll();
     try { await C.leaveGame(A.roomId); } catch (_) {}
     C.removeChannel(A.playersChannel); C.removeChannel(A.channel);
     A.playersChannel = null; A.channel = null; A.roomId = null;
@@ -550,6 +567,8 @@
     toast('Hai lasciato la stanza');
   }
   async function openOnlineGame(gameId) {
+    if (A.gameId === gameId && A.state && A.view === 'game') return;
+    stopRoomPoll(); stopGamePoll();
     const g = await C.getGame(gameId);
     if (!g || !g.state) return toast('Partita non ancora avviata', true);
     const meta = {
@@ -570,6 +589,18 @@
         scheduleAI();
       }
     });
+    // Rete di sicurezza in caso di disconnected realtime o iscrizione ancora in corso
+    A.gamePoll = setInterval(async () => {
+      if (!A.gameId || !A.state) return stopGamePoll();
+      try {
+        const cur = await C.getGame(A.gameId);
+        if (cur && cur.state && cur.state.version > A.state.version) {
+          A.state = cur.state;
+          render();
+          scheduleAI();
+        }
+      } catch (_) {}
+    }, 3200);
     await enterGame();
   }
 
@@ -1013,6 +1044,7 @@
 
   function exitGame() {
     clearTimeout(A.aiTimer);
+    stopRoomPoll(); stopGamePoll();
     if (A.channel) { C.removeChannel(A.channel); A.channel = null; }
     if (A.playersChannel) { C.removeChannel(A.playersChannel); A.playersChannel = null; }
     A.gameId = null; A.roomId = null; A.state = null; A.sel = null;
