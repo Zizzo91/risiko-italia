@@ -25,6 +25,7 @@
     let nodeById = new Map();
     let labelNodes = new Map();
     let badgeNodes = new Map();
+    let seaIcons = [];
     let unit = 1;
 
     const gSea = el('g', { class: 'layer-sea' });
@@ -40,11 +41,13 @@
       const scale = Math.min(w / vb[2], h / vb[3]);
       unit = 1 / scale;
       const offX = (w - vb[2] * scale) / 2, offY = (h - vb[3] * scale) / 2;
+      for (const ic of seaIcons) ic.setAttribute('font-size', (10 * unit).toFixed(2));
       const dense = scope && scope.level === 'comuni';
       const badgePx = dense ? 9 : 11;
       const fontData = (dense ? 10 : 11) * unit;
       const overlap = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
       const occupied = [];
+      const badgeBoxes = [];
 
       // Badge delle armate: dimensione costante in pixel, posti sopra l'etichetta
       for (const t of scope ? scope.territories : []) {
@@ -55,15 +58,18 @@
         b.g.style.display = shown ? '' : 'none';
         b.circle.setAttribute('r', r.toFixed(2));
         b.text.setAttribute('font-size', (r * 1.05).toFixed(2));
-        const dy = shown ? -badgePx * 1.25 * unit : 0;
+        const dy = shown ? -badgePx * 1.95 * unit : 0;
         b.circle.setAttribute('cx', t.label[0]);
         b.circle.setAttribute('cy', t.label[1] + dy);
         b.text.setAttribute('x', t.label[0]);
         b.text.setAttribute('y', t.label[1] + dy);
+        b.text.setAttribute('dominant-baseline', 'central');
         if (shown) {
           const sx = offX + (t.label[0] - vb[0]) * scale;
           const sy = offY + (t.label[1] - vb[1]) * scale;
-          occupied.push([sx - badgePx - 1, sy - badgePx * 2.3, sx + badgePx + 1, sy - badgePx * 0.2]);
+          // Include anche lo spazio dell'etichetta sottostante: nessun'altra
+          // etichetta deve finire sopra il badge di questo territorio.
+          badgeBoxes.push({ id: t.id, box: [sx - badgePx - 1, sy - badgePx * 2.95, sx + badgePx + 1, sy + 7] });
         }
       }
 
@@ -83,7 +89,10 @@
         const th = dense ? 13 : 15;
         const box = [sx - tw / 2, sy - th / 2, sx + tw / 2, sy + th / 2];
         const show = sx > -20 && sx < w + 20 && sy > -10 && sy < h + 10 &&
-          (hl.sel === t.id || !occupied.some(o => overlap(box, o)));
+          (hl.sel === t.id || (
+            !occupied.some(o => overlap(box, o)) &&
+            !badgeBoxes.some(bb => bb.id !== t.id && overlap(box, bb.box))
+          ));
         lb.style.display = show ? '' : 'none';
         if (show && hl.sel !== t.id) occupied.push(box);
       }
@@ -94,7 +103,7 @@
       base = sc.viewBox.slice();
       vb = base.slice();
       gSea.replaceChildren(); gTerr.replaceChildren(); gLabel.replaceChildren(); gBadge.replaceChildren();
-      nodeById = new Map(); labelNodes = new Map(); badgeNodes = new Map();
+      nodeById = new Map(); labelNodes = new Map(); badgeNodes = new Map(); seaIcons = [];
 
       // Ponti marittimi
       for (const [a, b] of (sc.sea || [])) {
@@ -105,12 +114,15 @@
         const icon = el('text', { x: (x1 + x2) / 2, y: (y1 + y2) / 2, class: 'sea-icon', fill: '#e2b765' });
         icon.textContent = '⛵';
         gSea.append(icon);
+        seaIcons.push(icon);
       }
 
       for (const t of sc.territories) {
         const path = el('path', {
           d: t.d, class: 'terr', 'data-id': t.id,
-          fill: '#22314a', stroke: 'rgba(226,183,101,.32)', 'stroke-linejoin': 'round'
+          fill: '#22314a',
+          stroke: sc.level === 'comuni' ? 'rgba(226,183,101,.55)' : 'rgba(226,183,101,.32)',
+          'stroke-linejoin': 'round'
         });
         gTerr.append(path);
         nodeById.set(t.id, path);
@@ -122,7 +134,7 @@
 
         const g = el('g', { class: 'army-badge', style: 'display:none' });
         const circle = el('circle', { r: 10, fill: '#0b1322' });
-        const text = el('text', { y: 0.5 });
+        const text = el('text', {});
         g.append(circle, text);
         gBadge.append(g);
         badgeNodes.set(t.id, { g, circle, text });

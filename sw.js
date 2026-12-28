@@ -1,5 +1,5 @@
 /* Risiko Italia — Service Worker (app shell + cache on demand per gli asset) */
-const CACHE = 'risiko-italia-v6';
+const CACHE = 'risiko-italia-v7';
 const SHELL = [
   './', './index.html', './manifest.webmanifest', './css/style.css',
   './config/supabase-config.js', './js/engine.js', './js/scope.js',
