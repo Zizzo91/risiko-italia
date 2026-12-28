@@ -15,7 +15,7 @@ Risiko Italia/
 ├── css/style.css               → tema "Il Grande Atlante" (navy/oro, vetro, dadi)
 ├── js/engine.js                → motore puro e deterministico (regole + IA + missioni)
 ├── js/scope.js                 → caricamento asset + fusione di 2 province vicine
-├── js/map.js                   → mappa SVG (zoom, pan, armie, ponti marittimi)
+├── js/map.js                   → mappa SVG (zoom, pan, armate, ponti marittimi)
 ├── js/cloud.js                 → Supabase Auth, lobby, RPC, Realtime
 ├── js/app.js                   → UI, flusso turni, tutorial, online
 ├── config/supabase-config.js   → URL + anon key (schema `risiko_it`)
@@ -39,11 +39,11 @@ Risiko Italia/
 - Per i comuni si può giocare in **una provincia** oppure in **al massimo due province vicine** (anche di regioni diverse, tramite `cross_adj.json`).
 
 ## Regole implementate
-- Armie iniziali: 40 / 35 / 30 / 25 / 20 per 2 / 3 / 4 / 5 / 6 giocatori; piazzamento a turno su territori liberi, poi propri.
+- Armate iniziali: 40 / 35 / 30 / 25 / 20 per 2 / 3 / 4 / 5 / 6 giocatori; piazzamento a turno su territori liberi, poi propri.
 - Rinforzi: `floor(territori/3)` (min 3) + bonus gruppi completi.
 - Carte: mazzo da 44 (14×3 simboli + 2 jolly), valori di scambio 4/6/8/10/12/15 poi +5; scambio **obbligatorio** con ≥5 carte e set valido; 1 carta per turno se si conquista; carte dell'eliminato passano al conquistatore.
-- Attacco: fino a 3 dadi vs 2, pareggio alla difesa, trasferimento obbligatorio dopo la conquista, occupazione pacifica dei territori senza armie.
-- Fortificazione: 1 per turno tra territori adiacenti dello stesso giocatore, lasciando ≥1 armia.
+- Attacco: fino a 3 dadi vs 2, pareggio alla difesa, trasferimento obbligatorio dopo la conquista, occupazione pacifica dei territori senza armate.
+- Fortificazione: 1 per turno tra territori adiacenti dello stesso giocatore, lasciando ≥1 armata.
 - Missioni segrete opzionali (obiettivi tarati sul numero di territori e giocatori) + vittoria per dominazione.
 - IA: piazzamento su fronti, rinforzi sul confine minacciato, scelta attacchi per probabilità e rapporto forze, fortificazione dalle retrovie.
 

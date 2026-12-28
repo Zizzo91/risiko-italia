@@ -39,8 +39,26 @@
   async function getProvinceScope(regId) {
     return fetchJson('data/scopes/prov/' + regId + '.json');
   }
+  // Inquadra il teatro sui territori presenti, mantenendo il rapporto 1000:760.
+  function fitViewBox(territories) {
+    const boxes = territories.map(t => t.bbox).filter(Boolean);
+    if (!boxes.length) return [0, 0, 1000, 760];
+    const minX = Math.min(...boxes.map(b => b[0])), minY = Math.min(...boxes.map(b => b[1]));
+    const maxX = Math.max(...boxes.map(b => b[2])), maxY = Math.max(...boxes.map(b => b[3]));
+    const pad = Math.max(maxX - minX, maxY - minY) * 0.06;
+    let w = (maxX - minX) + pad * 2, h = (maxY - minY) + pad * 2;
+    if (w / h < 1000 / 760) w = h * (1000 / 760);
+    else h = w * (760 / 1000);
+    return [
+      +((minX + maxX) / 2 - w / 2).toFixed(1),
+      +((minY + maxY) / 2 - h / 2).toFixed(1),
+      +w.toFixed(1), +h.toFixed(1)
+    ];
+  }
+
   async function getComuneScope(provId) {
-    return fetchJson('data/scopes/com/' + provId + '.json');
+    const sc = await fetchJson('data/scopes/com/' + provId + '.json');
+    return { ...sc, viewBox: fitViewBox(sc.territories) };
   }
 
   // Unisce 2 province vicine in un unico scope di comuni.
@@ -63,18 +81,10 @@
     const short = s => s.split(' + ')[0].split(' · ')[0];
     const groups = [...a.groups, ...b.groups].map((g, i) => ({ ...g, name: short(g.name) + ' · ' + (i < a.groups.length ? short(a.label) : short(b.label)) }));
     const sea = [...new Set([...a.sea, ...b.sea].map(p => p.slice().sort().join('|')))].map(s => s.split('|'));
-    const bboxes = territories.map(t => t.bbox);
-    const minX = Math.min(...bboxes.map(b => b[0])), minY = Math.min(...bboxes.map(b => b[1]));
-    const maxX = Math.max(...bboxes.map(b => b[2])), maxY = Math.max(...bboxes.map(b => b[3]));
-    const pad = Math.max(maxX - minX, maxY - minY) * 0.04;
-    const viewBox = [
-      +(minX - pad).toFixed(1), +(minY - pad).toFixed(1),
-      +((maxX - minX) + pad * 2).toFixed(1), +((maxY - minY) + pad * 2).toFixed(1)
-    ];
     const label = `${short(a.label)} + ${short(b.label)}`;
     return {
       level: 'comuni', key: idA + '_' + idB, label,
-      viewBox, territories, adj, sea, groups,
+      viewBox: fitViewBox(territories), territories, adj, sea, groups,
       names: Object.fromEntries(territories.map(t => [t.id, t.name]))
     };
   }

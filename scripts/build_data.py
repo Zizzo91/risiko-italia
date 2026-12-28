@@ -507,11 +507,27 @@ def main():
             }
             for i, z in enumerate(zones)
         ]
+        # Inquadra la singola provincia (i comuni sono in coordinate nazionali)
+        bboxes = [com_paths[c]["bbox"] for c in ids]
+        min_x = min(b[0] for b in bboxes)
+        min_y = min(b[1] for b in bboxes)
+        max_x = max(b[2] for b in bboxes)
+        max_y = max(b[3] for b in bboxes)
+        w = max_x - min_x
+        h = max_y - min_y
+        pad = max(w, h) * 0.06
+        vw, vh = w + pad * 2, h + pad * 2
+        if vw / vh < 1000 / 760:
+            vw = vh * (1000 / 760)
+        else:
+            vh = vw * (760 / 1000)
+        cx, cy = (min_x + max_x) / 2, (min_y + max_y) / 2
+        com_view_box = [round(cx - vw / 2, 1), round(cy - vh / 2, 1), round(vw, 1), round(vh, 1)]
         write_json(DATA / "scopes" / "com" / f"{prov}.json", {
             "level": "comuni",
             "key": prov,
             "label": f"{prov_props[prov]['prov_name']} · {len(ids)} comuni",
-            "viewBox": [0, 0, 2000, 2400],
+            "viewBox": com_view_box,
             "territories": [
                 {
                     "id": c,

@@ -1,5 +1,5 @@
 /* ============================================================================
- * Risiko Italia — mappa SVG interattiva (zoom, pan, selezione, armie, ponti)
+ * Risiko Italia — mappa SVG interattiva (zoom, pan, selezione, armate, ponti)
  * ========================================================================== */
 (function (root) {
   'use strict';
@@ -35,27 +35,57 @@
 
     function applyViewBox() {
       svg.setAttribute('viewBox', vb.map(n => n.toFixed(2)).join(' '));
-      unit = vb[2] / Math.max(1, svg.clientWidth || 1000);
+      const w = Math.max(1, svg.clientWidth || 1000);
+      const h = Math.max(1, svg.clientHeight || 760);
+      const scale = Math.min(w / vb[2], h / vb[3]);
+      unit = 1 / scale;
+      const offX = (w - vb[2] * scale) / 2, offY = (h - vb[3] * scale) / 2;
       const dense = scope && scope.level === 'comuni';
-      const zoomRatio = vb[2] / base[2];
-      const fontPx = 11 * unit;
+      const badgePx = dense ? 9 : 11;
+      const fontData = (dense ? 10 : 11) * unit;
+      const overlap = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+      const occupied = [];
+
+      // Badge delle armate: dimensione costante in pixel, posti sopra l'etichetta
       for (const t of scope ? scope.territories : []) {
-        const show = !dense || zoomRatio < 0.52 || t.area > base[2] * 0.006;
-        const lb = labelNodes.get(t.id);
-        if (lb) {
-          lb.setAttribute('font-size', fontPx.toFixed(2));
-          lb.style.display = show ? '' : 'none';
-        }
         const b = badgeNodes.get(t.id);
-        if (b) {
-          const r = Math.max(5.5, (dense && zoomRatio > 0.5 ? 10 : dense ? 7 : 11)) * unit;
-          b.circle.setAttribute('r', r.toFixed(2));
-          b.circle.setAttribute('cx', t.label[0]);
-          b.circle.setAttribute('cy', t.label[1] - (show ? r * 1.15 : 0));
-          b.text.setAttribute('x', t.label[0]);
-          b.text.setAttribute('y', t.label[1] - (show ? r * 1.15 : 0));
-          b.text.setAttribute('font-size', (r * 1.05).toFixed(2));
+        if (!b) continue;
+        const r = badgePx * unit;
+        const shown = !!state && state.owner[t.id] != null && (state.armies[t.id] || 0) > 0;
+        b.g.style.display = shown ? '' : 'none';
+        b.circle.setAttribute('r', r.toFixed(2));
+        b.text.setAttribute('font-size', (r * 1.05).toFixed(2));
+        const dy = shown ? -badgePx * 1.25 * unit : 0;
+        b.circle.setAttribute('cx', t.label[0]);
+        b.circle.setAttribute('cy', t.label[1] + dy);
+        b.text.setAttribute('x', t.label[0]);
+        b.text.setAttribute('y', t.label[1] + dy);
+        if (shown) {
+          const sx = offX + (t.label[0] - vb[0]) * scale;
+          const sy = offY + (t.label[1] - vb[1]) * scale;
+          occupied.push([sx - badgePx - 1, sy - badgePx * 2.3, sx + badgePx + 1, sy - badgePx * 0.2]);
         }
+      }
+
+      // Etichette anti-sovrapposizione: i territori più grandi (e il selezionato) per primi
+      const order = (scope ? scope.territories : []).slice().sort((a, b) => {
+        if (hl.sel === a.id) return -1;
+        if (hl.sel === b.id) return 1;
+        return b.area - a.area;
+      });
+      for (const t of order) {
+        const lb = labelNodes.get(t.id);
+        if (!lb) continue;
+        lb.setAttribute('font-size', fontData.toFixed(2));
+        const sx = offX + (t.label[0] - vb[0]) * scale;
+        const sy = offY + (t.label[1] - vb[1]) * scale;
+        const tw = t.name.length * (dense ? 5.6 : 6.3) + 6;
+        const th = dense ? 13 : 15;
+        const box = [sx - tw / 2, sy - th / 2, sx + tw / 2, sy + th / 2];
+        const show = sx > -20 && sx < w + 20 && sy > -10 && sy < h + 10 &&
+          (hl.sel === t.id || !occupied.some(o => overlap(box, o)));
+        lb.style.display = show ? '' : 'none';
+        if (show && hl.sel !== t.id) occupied.push(box);
       }
     }
 
@@ -82,15 +112,10 @@
           d: t.d, class: 'terr', 'data-id': t.id,
           fill: '#22314a', stroke: 'rgba(226,183,101,.32)', 'stroke-linejoin': 'round'
         });
-        path.addEventListener('click', e => {
-          e.stopPropagation();
-          if (dragMoved) return;
-          if (onTerrClick) onTerrClick(t.id);
-        });
         gTerr.append(path);
         nodeById.set(t.id, path);
 
-        const label = el('text', { x: t.label[0], y: t.label[1], class: 'terr-label' });
+        const label = el('text', { x: t.label[0], y: t.label[1], class: 'terr-label', 'data-id': t.id });
         label.textContent = sc.level === 'comuni' ? t.name : t.name;
         gLabel.append(label);
         labelNodes.set(t.id, label);
@@ -185,7 +210,7 @@
     svg.addEventListener('pointermove', e => {
       if (!dragging) return;
       const dx = e.clientX - lastX, dy = e.clientY - lastY;
-      if (Math.abs(dx) + Math.abs(dy) > 3) dragMoved = true;
+      if (Math.abs(dx) + Math.abs(dy) > 6) dragMoved = true;
       const rect = svg.getBoundingClientRect();
       const sx = vb[2] / Math.max(1, rect.width), sy = vb[3] / Math.max(1, rect.height);
       vb[0] -= dx * sx; vb[1] -= dy * sy;
@@ -196,14 +221,18 @@
       dragging = false;
       svg.classList.remove('panning');
       try { svg.releasePointerCapture(e.pointerId); } catch (_) {}
-      if (!dragMoved && Date.now() - downAt < 350) {
-        const p = clientToData(e.clientX, e.clientY);
-        // click su vuoto: nessuna selezione
-        if (onTerrClick && !document.elementFromPoint(e.clientX, e.clientY)?.classList?.contains('terr')) {
-          onTerrClick(null);
-        }
+      if (!dragMoved && Date.now() - downAt < 600 && onTerrClick) {
+        // Con pointer capture il «click» verrebbe rispedito all'SVG: si usa
+        // l'hit-test sotto il dito/puntatore per trovare il territorio toccato.
+        const hit = document.elementFromPoint(e.clientX, e.clientY);
+        const terr = hit && hit.closest ? hit.closest('.terr') : null;
+        onTerrClick(terr ? terr.getAttribute('data-id') : null);
       }
       setTimeout(() => { dragMoved = false; }, 30);
+    });
+    svg.addEventListener('pointercancel', () => {
+      dragging = false; dragMoved = false;
+      svg.classList.remove('panning');
     });
     svg.addEventListener('wheel', e => {
       e.preventDefault();

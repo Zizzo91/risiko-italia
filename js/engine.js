@@ -156,7 +156,7 @@
     for (let i = 0; i < start; i++) for (let p = 0; p < players.length; p++) q.push(p);
     state.setupQueue = q;
     if (missions) state.missions = makeMissions(state, scope);
-    log(state, `Nuova partita: ${scope.label} · ${players.length} giocatori · ${start} armie iniziali a testa`, 'system');
+    log(state, `Nuova partita: ${scope.label} · ${players.length} giocatori · ${start} armate iniziali a testa`, 'system');
     return state;
   }
 
@@ -176,8 +176,8 @@
     state.reinforceLeft = base + gb.bonus;
     state.phase = 'reinforce';
     state.mustTrade = state.players[p].cards.length >= 5 && !!findTrade(state.players[p].cards);
-    if (gb.bonus) log(state, `${state.players[p].name}: +${base} armie + ${gb.bonus} bonus (${gb.ownedGroups.join(', ')})`, 'reinforce');
-    else log(state, `${state.players[p].name}: +${base} armie`, 'reinforce');
+    if (gb.bonus) log(state, `${state.players[p].name}: +${base} armate + ${gb.bonus} bonus (${gb.ownedGroups.join(', ')})`, 'reinforce');
+    else log(state, `${state.players[p].name}: +${base} armate`, 'reinforce');
     if (state.mustTrade) log(state, `${state.players[p].name} ha 5+ carte: deve scambiare un set prima di schierare`, 'warn');
   }
 
@@ -290,12 +290,12 @@
           if (s.owner[id] !== null) fail('Territorio già occupato: scegli uno libero');
           s.owner[id] = setupP;
         } else if (s.owner[id] !== setupP) {
-          fail('Tutti i territori sono stati assegnati: aggiungi l\'armia a un tuo territorio');
+          fail('Tutti i territori sono stati assegnati: aggiungi l\'armata a un tuo territorio');
         }
         s.armies[id] += 1;
         s.setupQueue.shift();
         s.current = s.setupQueue[0] !== undefined ? s.setupQueue[0] : 0;
-        log(s, `${s.players[setupP].name} piazza 1 armia`, 'setup');
+        log(s, `${s.players[setupP].name} piazza 1 armata`, 'setup');
         if (!s.setupQueue.length) {
           s.phase = 'reinforce';
           beginTurn(s, 0, scope);
@@ -315,7 +315,7 @@
         s.cardTrades++;
         s.reinforceLeft += gain;
         s.mustTrade = false;
-        log(s, `${me.name} scambia 3 carte → +${gain} armie`, 'cards');
+        log(s, `${me.name} scambia 3 carte → +${gain} armate`, 'cards');
         break;
       }
 
@@ -331,17 +331,17 @@
           if (!Number.isInteger(pl.n) || pl.n < 1) fail('Quantità non valida');
           total += pl.n;
         }
-        if (total > s.reinforceLeft) fail(`Hai solo ${s.reinforceLeft} armie da schierare`);
+        if (total > s.reinforceLeft) fail(`Hai solo ${s.reinforceLeft} armate da schierare`);
         for (const pl of placements) s.armies[pl.tid] += pl.n;
         s.reinforceLeft -= total;
-        log(s, `${me.name} schiera ${total} armie`, 'reinforce');
+        log(s, `${me.name} schiera ${total} armate`, 'reinforce');
         if (s.reinforceLeft === 0) s.phase = 'attack';
         break;
       }
 
       case 'ATTACK': {
         if (s.phase !== 'attack') fail('Non è la fase di attacco');
-        if (s.pendingConquest) fail('Devi prima spostare le armie nel territorio conquistato');
+        if (s.pendingConquest) fail('Devi prima spostare le armate nel territorio conquistato');
         const { from, to } = move;
         requireId(from); requireId(to);
         if (s.owner[from] !== p) fail('Devi attaccare da un tuo territorio');
@@ -349,14 +349,14 @@
         if (!adjacent(from, to)) fail('I territori non sono adiacenti né collegati via mare');
         const defender = s.owner[to];
         const maxDice = Math.min(3, s.armies[from] - 1);
-        if (maxDice < 1) fail('Servono almeno 2 armie per attaccare');
+        if (maxDice < 1) fail('Servono almeno 2 armate per attaccare');
         const dice = move.dice || maxDice;
         if (!Number.isInteger(dice) || dice < 1 || dice > maxDice) fail('Dadi di attacco non validi');
 
         const tName = scope.names[to] || to;
         const fName = scope.names[from] || from;
         if (s.armies[to] === 0) {
-          // Territorio neutrale senza armie: occupazione pacifica
+          // Territorio neutrale senza armate: occupazione pacifica
           s.owner[to] = p;
           s.armies[from] -= 1;
           s.armies[to] = 1;
@@ -410,7 +410,7 @@
         s.armies[from] -= n;
         s.armies[to] += n;
         s.pendingConquest = null;
-        log(s, `${me.name} avanza con ${n} armie verso ${scope.names[to] || to}`, 'attack');
+        log(s, `${me.name} avanza con ${n} armate verso ${scope.names[to] || to}`, 'attack');
         break;
       }
 
@@ -426,14 +426,14 @@
         s.armies[from] -= n;
         s.armies[to] += n;
         s.fortifiedThisTurn = true;
-        log(s, `${me.name} fortifica ${scope.names[to] || to} con ${n} armie`, 'fortify');
+        log(s, `${me.name} fortifica ${scope.names[to] || to} con ${n} armate`, 'fortify');
         break;
       }
 
       case 'END_TURN': {
         if (s.phase === 'setup') fail('Completa il piazzamento iniziale');
         if (s.pendingConquest) fail('Completa prima la conquista');
-        if (s.reinforceLeft > 0) fail(`Schiera ancora ${s.reinforceLeft} armie prima di terminare`);
+        if (s.reinforceLeft > 0) fail(`Schiera ancora ${s.reinforceLeft} armate prima di terminare`);
         if (s.mustTrade) fail('Devi scambiare un set di carte');
         if (s.conqueredThisTurn) {
           const card = drawCard(s);

@@ -221,7 +221,7 @@
     $('prov-wrap').classList.toggle('hidden', l !== 'province' && l !== 'comuni');
     $('pair-wrap').classList.toggle('hidden', l !== 'comuni');
     $('prov2-wrap').classList.toggle('hidden', !(l === 'comuni' && A.setup.pair === '2'));
-    $('start-armies-label').textContent = E.START_ARMIES[A.setup.count] + ' armie iniziali';
+    $('start-armies-label').textContent = E.START_ARMIES[A.setup.count] + ' armate iniziali';
     $('btn-start').textContent = A.setup.mode === 'online' ? '🌐 Continua nella sala online' : '⚔️ Inizia la partita';
   }
   function renderPlayerRows() {
@@ -319,44 +319,44 @@
       </ul>
       <h4>I territori e i gruppi</h4>
       <p>Ogni partita si svolge su un <b>teatro</b>: tutte le regioni (20 territori), le province di una regione (4–12), oppure i comuni di una provincia o di due province vicine (fino a ~600 comuni). I territori sono collegati da <b>confini terrestri</b> e da <b>ponti marittimi</b> (linee tratteggiate d'oro con ⛵): anche le isole sono raggiungibili!</p>
-      <p>Il teatro è diviso in <b>gruppi</b> (in Risiko si chiamano continenti): possedere <i>tutti</i> i territori di un gruppo garantisce <b>armie bonus</b> a ogni turno, come nel Risiko classico. Il bonus si somma ai rinforzi normali.</p>
-      <div class="tut-card"><b>Esempio:</b> controllare tutte le 4 regioni del Nord-Ovest vale +4 armie a turno; un gruppo di comuni può valere fino a +10/+12. I gruppi sono sempre connessi e bilanciati.</div>`,
+      <p>Il teatro è diviso in <b>gruppi</b> (in Risiko si chiamano continenti): possedere <i>tutti</i> i territori di un gruppo garantisce <b>armate bonus</b> a ogni turno, come nel Risiko classico. Il bonus si somma ai rinforzi normali.</p>
+      <div class="tut-card"><b>Esempio:</b> controllare tutte le 4 regioni del Nord-Ovest vale +4 armate a turno; un gruppo di comuni può valere fino a +10/+12. I gruppi sono sempre connessi e bilanciati.</div>`,
     turn: `<h3>Il turno, passo per passo</h3>
-      <p>All'inizio della partita ogni giocatore riceve un numero di <b>armie iniziali</b> (2 giocatori: 40 · 3: 35 · 4: 30 · 5: 25 · 6: 20) e le piazza a turno uno alla volta su territori liberi, poi sui propri, fino a esaurimento. Al primo turno si inizia dal giocatore 1 e si prosegue in senso orario.</p>
+      <p>All'inizio della partita ogni giocatore riceve un numero di <b>armate iniziali</b> (2 giocatori: 40 · 3: 35 · 4: 30 · 5: 25 · 6: 20) e le piazza a turno uno alla volta su territori liberi, poi sui propri, fino a esaurimento. Al primo turno si inizia dal giocatore 1 e si prosegue in senso orario.</p>
       <h4>1. Rinforzo</h4>
       <ul>
-        <li>Ricevi <b>floor(territori posseduti / 3)</b> armie, con un <b>minimo di 3</b>, più i <b>bonus dei gruppi</b> completi.</li>
-        <li>Se hai <b>5 o più carte</b> e puoi formare un set, <b>devi</b> scambiarlo prima di schierare: le armie del set si aggiungono ai rinforzi.</li>
-        <li>Schiera tutte le armie disponibili sui tuoi territori (anche più sullo stesso). Non puoi passare alla fase successiva finché non le hai piazzate tutte.</li>
+        <li>Ricevi <b>floor(territori posseduti / 3)</b> armate, con un <b>minimo di 3</b>, più i <b>bonus dei gruppi</b> completi.</li>
+        <li>Se hai <b>5 o più carte</b> e puoi formare un set, <b>devi</b> scambiarlo prima di schierare: le armate del set si aggiungono ai rinforzi.</li>
+        <li>Schiera tutte le armate disponibili sui tuoi territori (anche più sullo stesso). Non puoi passare alla fase successiva finché non le hai piazzate tutte.</li>
       </ul>
       <h4>2. Attacco</h4>
       <ul>
-        <li>Puoi attaccare un territorio <b>adiacente</b> (o collegato via mare) non tuo, da un tuo territorio con <b>almeno 2 armie</b>.</li>
+        <li>Puoi attaccare un territorio <b>adiacente</b> (o collegato via mare) non tuo, da un tuo territorio con <b>almeno 2 armate</b>.</li>
         <li>Puoi attaccare più volte e da più fronti, finché vuoi. Ogni conquista ti dà <b>1 carta</b> a fine turno (al massimo una per turno).</li>
-        <li>Dopo ogni conquista devi <b>spostare un numero di armie</b> dal territorio da cui hai attaccato a quello conquistato (almeno quanti dadi hai lanciato, lasciandone almeno 1 dietro).</li>
+        <li>Dopo ogni conquista devi <b>spostare un numero di armate</b> dal territorio da cui hai attaccato a quello conquistato (almeno quanti dadi hai lanciato, lasciandone almeno 1 dietro).</li>
       </ul>
       <h4>3. Fortificazione</h4>
       <ul>
-        <li><b>Una sola volta per turno</b> puoi spostare armie da un tuo territorio a un altro <b>adiacente</b>, lasciando almeno 1 armia nel territorio di partenza.</li>
+        <li><b>Una sola volta per turno</b> puoi spostare armate da un tuo territorio a un altro <b>adiacente</b>, lasciando almeno 1 armata nel territorio di partenza.</li>
         <li>È facoltativa e non può avvenire dopo aver conquistato territori in quello stesso turno? Nel Risiko classico la fortificazione è ammessa una volta per turno, dopo gli attacchi: in questa versione è disponibile in qualsiasi momento della fase di attacco, sempre una sola volta.</li>
       </ul>
       <h4>4. Carta e fine turno</h4>
       <p>Se hai conquistato almeno un territorio, peschi <b>una carta</b>. Poi il turno passa al giocatore successivo non eliminato.</p>`,
     dice: `<h3>Dadi e battaglie</h3>
-      <p>L'attaccante lancia <b>fino a 3 dadi</b> (uno in meno delle armie presenti nel territorio di partenza); il difensore <b>fino a 2 dadi</b> (uno per armia, massimo 2). Si ordinano i risultati dal più alto al più basso e si confrontano a coppie: <b>il pari o inferiore perde un'armia</b> (vantaggio alla difesa in caso di pareggio).</p>
+      <p>L'attaccante lancia <b>fino a 3 dadi</b> (uno in meno delle armate presenti nel territorio di partenza); il difensore <b>fino a 2 dadi</b> (uno per armata, massimo 2). Si ordinano i risultati dal più alto al più basso e si confrontano a coppie: <b>il pari o inferiore perde un'armata</b> (vantaggio alla difesa in caso di pareggio).</p>
       <div class="dice-calc">
         <div class="tut-card"><b>3 dadi vs 2</b><div class="bar-row"><span class="lbl">Attacco vince</span><div class="bar-track"><div class="bar-fill" style="width:37%;background:#4ade80"></div></div><b>37,2%</b></div><div class="bar-row"><span class="lbl">Difesa vince</span><div class="bar-track"><div class="bar-fill" style="width:63%;background:#f87171"></div></div><b>62,8%</b></div></div>
         <div class="tut-card"><b>3 dadi vs 1</b><div class="bar-row"><span class="lbl">Attacco vince</span><div class="bar-track"><div class="bar-fill" style="width:66%;background:#4ade80"></div></div><b>66,0%</b></div><div class="bar-row"><span class="lbl">Difesa vince</span><div class="bar-track"><div class="bar-fill" style="width:34%;background:#f87171"></div></div><b>34,0%</b></div></div>
         <div class="tut-card"><b>2 dadi vs 2</b><div class="bar-row"><span class="lbl">Attacco vince</span><div class="bar-track"><div class="bar-fill" style="width:23%;background:#4ade80"></div></div><b>22,8%</b></div><div class="bar-row"><span class="lbl">Difesa vince</span><div class="bar-track"><div class="bar-fill" style="width:77%;background:#f87171"></div></div><b>77,2%</b></div></div>
         <div class="tut-card"><b>2 dadi vs 1</b><div class="bar-row"><span class="lbl">Attacco vince</span><div class="bar-track"><div class="bar-fill" style="width:52%;background:#4ade80"></div></div><b>51,9%</b></div><div class="bar-row"><span class="lbl">Difesa vince</span><div class="bar-track"><div class="bar-fill" style="width:48%;background:#f87171"></div></div><b>48,1%</b></div></div>
       </div>
-      <p class="tiny muted" style="margin-top:10px">Le percentuali indicano la probabilità che <i>entrambe</i> le coppie vadano all'attaccante (conquista garantita se il difensore ha 2 armie). In pratica: attacca con 3 dadi contro 1 difensore, mai con 1 dado contro 2.</p>`,
+      <p class="tiny muted" style="margin-top:10px">Le percentuali indicano la probabilità che <i>entrambe</i> le coppie vadano all'attaccante (conquista garantita se il difensore ha 2 armate). In pratica: attacca con 3 dadi contro 1 difensore, mai con 1 dado contro 2.</p>`,
     cards: `<h3>Le carte</h3>
       <p>Il mazzo contiene <b>44 carte</b>: 14 Fanti ⚔️, 14 Cavalieri 🐎, 14 Artiglierie 🔫 e 2 Jolly 🃏. Ogni conquista di un territorio (max 1 per turno) fa pescare una carta.</p>
       <h4>Scambio di un set</h4>
       <p>Tre carte formano un set valido se sono <b>tutte uguali</b> (3 Fanti, 3 Cavalieri, 3 Artiglierie) oppure <b>tutte diverse</b> (1 di ciascun simbolo). I <b>Jolly</b> sostituiscono qualsiasi simbolo.</p>
-      <p>Il valore in armie cresce a ogni scambio: <b>4, 6, 8, 10, 12, 15</b>, poi <b>+5</b> a ogni scambio successivo (20, 25, 30…). Il valore del prossimo scambio è sempre mostrato nel pannello carte.</p>
-      <div class="tut-card"><b>Obbligo di scambio:</b> con 5 o più carte in mano e un set valido, devi scambiare prima di schierare le armie del turno. Quando elimini un giocatore, erediti tutte le sue carte.</div>`,
+      <p>Il valore in armate cresce a ogni scambio: <b>4, 6, 8, 10, 12, 15</b>, poi <b>+5</b> a ogni scambio successivo (20, 25, 30…). Il valore del prossimo scambio è sempre mostrato nel pannello carte.</p>
+      <div class="tut-card"><b>Obbligo di scambio:</b> con 5 o più carte in mano e un set valido, devi scambiare prima di schierare le armate del turno. Quando elimini un giocatore, erediti tutte le sue carte.</div>`,
     italia: `<h3>Le modalità di Risiko Italia</h3>
       <h4>Regioni · 20 territori</h4>
       <p>La classica «Italia grande»: 20 regioni, 31 confini terrestri e 2 ponti marittimi (Calabria–Sicilia e Lazio–Sardegna). I 5 gruppi bonus sono le ripartizioni ISTAT: Nord-Ovest (+4), Nord-Est (+4), Centro (+4), Sud (+6), Isole (+2).</p>
@@ -373,12 +373,12 @@
       </ul>`,
     tips: `<h3>Consigli del comandante</h3>
       <ul>
-        <li><b>Piazzamento iniziale:</b> punta a territori con molti confini e a uno per gruppo bonus: i gruppi completi valgono armie ogni turno.</li>
-        <li><b>Non disperdere le armie:</b> concentrane 5–10 su un confine e attacca con 3 dadi contro difensori isolati (1–2 armie).</li>
-        <li><b>Difesa dei colli di bottiglia:</b> una provincia stretta o una regione a forma di «manico» è facile da tenere con poche armie ma decisiva per chiudere un gruppo.</li>
+        <li><b>Piazzamento iniziale:</b> punta a territori con molti confini e a uno per gruppo bonus: i gruppi completi valgono armate ogni turno.</li>
+        <li><b>Non disperdere le armate:</b> concentrane 5–10 su un confine e attacca con 3 dadi contro difensori isolati (1–2 armate).</li>
+        <li><b>Difesa dei colli di bottiglia:</b> una provincia stretta o una regione a forma di «manico» è facile da tenere con poche armate ma decisiva per chiudere un gruppo.</li>
         <li><b>Le isole:</b> Sardegna e Sicilia si raggiungono via mare (⛵). Chi le controlla può attaccare dal mare in entrambi i sensi: non trascurarle!</li>
-        <li><b>Carte:</b> tieni d'occhio il valore crescente dello scambio: più tardi scambi, più armie ottieni — ma con 5 carte sei obbligato.</li>
-        <li><b>Fortificazione:</b> usa l'unico spostamento del turno per portare armie dalle retrovie al fronte, specialmente prima di chiudere un gruppo bonus.</li>
+        <li><b>Carte:</b> tieni d'occhio il valore crescente dello scambio: più tardi scambi, più armate ottieni — ma con 5 carte sei obbligato.</li>
+        <li><b>Fortificazione:</b> usa l'unico spostamento del turno per portare armate dalle retrovie al fronte, specialmente prima di chiudere un gruppo bonus.</li>
       </ul>`
   };
   function initTutorial() {
@@ -685,11 +685,11 @@
     if (!canAct()) return `<b>${esc(cur.name)}</b> sta agendo…`;
     if (st.phase === 'setup') {
       const p = st.players[st.setupQueue[0]];
-      return `Piazzamento iniziale: tocca un territorio per <b>${esc(p.name)}</b> (${st.setupQueue.length} armie rimaste)`;
+      return `Piazzamento iniziale: tocca un territorio per <b>${esc(p.name)}</b> (${st.setupQueue.length} armate rimaste)`;
     }
     if (st.phase === 'reinforce' && st.mustTrade) return `<b>Scambio obbligatorio:</b> seleziona 3 carte per un set`;
-    if (st.phase === 'reinforce') return `Schiera <b>${st.reinforceLeft} armie</b> sui tuoi territori`;
-    if (st.pendingConquest) return `<b>Conquista:</b> sposta le armie nel territorio preso`;
+    if (st.phase === 'reinforce') return `Schiera <b>${st.reinforceLeft} armate</b> sui tuoi territori`;
+    if (st.pendingConquest) return `<b>Conquista:</b> sposta le armate nel territorio preso`;
     return `Attacca i territori adiacenti o fortifica una volta`;
   }
   function renderPlayers() {
@@ -701,7 +701,7 @@
         <div class="avatar" style="background:${hex}">${esc(p.name.slice(0, 1).toUpperCase())}</div>
         <div class="meta"><b>${esc(p.name)}${p.isAI ? ' 🤖' : ''}${A.gameId && i === A.mySeat ? ' ★' : ''}</b>
           <small>${p.eliminated ? 'Eliminato' : bonus ? `+${bonus} bonus gruppi` : 'Nessun bonus'}</small></div>
-        <div class="cnt"><b>${d.territoryCount[p.id]}</b><small>${d.armyCount[p.id]} armie</small></div>
+        <div class="cnt"><b>${d.territoryCount[p.id]}</b><small>${d.armyCount[p.id]} armate</small></div>
       </div>`;
     }).join('');
   }
@@ -746,7 +746,7 @@
       <div class="vs"><div>${diceHtml(b.attDice, attLost, true)}</div>
         <div style="color:var(--gold);font-size:20px">VS</div>
         <div>${diceHtml(b.defDice, defLost, false)}</div></div>
-      <div class="battle-res">${b.conquered ? 'Il territorio è stato <b>conquistato</b>! Sposta le armie.' : 'Nessuna conquista: puoi riprovare.'}</div>`;
+      <div class="battle-res">${b.conquered ? 'Il territorio è stato <b>conquistato</b>! Sposta le armate.' : 'Nessuna conquista: puoi riprovare.'}</div>`;
     setTimeout(() => { if (A.battleStamp === stamp) pop.classList.add('hidden'); }, 3600);
   }
 
@@ -763,20 +763,21 @@
     const sel = A.sel, name = sel ? A.scope.names[sel] : null;
     const selInfo = sel ? `<div class="terr-info"><b>${esc(name)}</b>
       <div class="row"><span class="dot" style="background:${st.owner[sel] === null ? '#475569' : colorHex(st.players[st.owner[sel]].color)}"></span>
-      ${st.owner[sel] === null ? 'Libero' : esc(st.players[st.owner[sel]].name)} · <b>${st.armies[sel]} armie</b></div></div>` : '';
+      ${st.owner[sel] === null ? 'Libero' : esc(st.players[st.owner[sel]].name)} · <b>${st.armies[sel]} armate</b></div></div>` : '';
 
     if (st.phase === 'setup') {
       const setupP = st.players[st.setupQueue[0]];
       html = `<div class="action-box"><h4>🎯 Piazzamento iniziale</h4>
-        <div class="tiny muted" style="margin-bottom:8px">Tocca sulla mappa un territorio ${A.state.scope.territoryIds.some(id => st.owner[id] === null) ? '<b>libero</b>' : 'di <b>' + esc(setupP.name) + '</b>'} per posizionare 1 armia.</div>
-        ${selInfo}</div>`;
+        <div class="tiny muted" style="margin-bottom:8px">Tocca sulla mappa un territorio ${A.state.scope.territoryIds.some(id => st.owner[id] === null) ? '<b>libero</b>' : 'di <b>' + esc(setupP.name) + '</b>'} per posizionare 1 armata.</div>
+        ${selInfo}
+        <button class="btn btn-sm" style="width:100%;margin-top:8px" id="btn-auto-setup">⚡ Piazza automaticamente</button></div>`;
     } else if (st.phase === 'reinforce') {
       if (st.mustTrade) {
         html = `<div class="action-box"><h4>🃏 Scambio obbligatorio</h4>
-          <div class="tiny muted">Hai ${st.players[p].cards.length} carte. Seleziona 3 carte nel pannello qui sotto per formare un set e ottenere <b>+${E.cardTradeValue(st)} armie</b>.</div></div>`;
+          <div class="tiny muted">Hai ${st.players[p].cards.length} carte. Seleziona 3 carte nel pannello qui sotto per formare un set e ottenere <b>+${E.cardTradeValue(st)} armate</b>.</div></div>`;
       } else {
         const q = Math.min(st.reinforceLeft, A.reinforceQty || st.reinforceLeft);
-        html = `<div class="action-box"><h4>🛡️ Rinforzo · ${st.reinforceLeft} armie</h4>
+        html = `<div class="action-box"><h4>🛡️ Rinforzo · ${st.reinforceLeft} armate</h4>
           <div class="tiny muted">Scegli quante schierare, poi tocca un tuo territorio sulla mappa.</div>
           <div class="stepper"><input type="range" id="reinforce-qty" min="1" max="${st.reinforceLeft}" value="${q}"><span class="val" id="reinforce-val">${q}</span></div>
           ${selInfo}
@@ -789,16 +790,16 @@
       const max = st.armies[pc.from] - 1;
       const q = Math.min(max, Math.max(0, A.conquerQty || Math.min(max, Math.floor(st.armies[pc.from] * 0.6))));
       html = `<div class="action-box"><h4>🚩 Avanza dopo la conquista</h4>
-        <div class="tiny muted">${esc(A.scope.names[pc.from])} → <b>${esc(A.scope.names[pc.to])}</b> · resta almeno 1 armia dietro.</div>
+        <div class="tiny muted">${esc(A.scope.names[pc.from])} → <b>${esc(A.scope.names[pc.to])}</b> · resta almeno 1 armata dietro.</div>
         <div class="stepper"><input type="range" id="conquer-qty" min="0" max="${max}" value="${q}"><span class="val" id="conquer-val">${q}</span></div>
-        <button class="btn btn-primary btn-sm" style="width:100%" id="btn-conquer">Avanza con ${q} armie</button>
+        <button class="btn btn-primary btn-sm" style="width:100%" id="btn-conquer">Avanza con ${q} armate</button>
       </div>`;
     } else if (st.phase === 'attack') {
       if (A.actionMode === 'fortify') {
         const max = sel && st.owner[sel] === p ? st.armies[sel] - 1 : 0;
         const q = Math.min(Math.max(1, max), A.fortifyQty || Math.max(1, max));
         html = `<div class="action-box"><h4>🛡️ Fortificazione</h4>
-          <div class="tiny muted">${sel ? 'Tocca un tuo territorio <b>adiacente</b> per trasferire armie.' : 'Seleziona prima un tuo territorio di partenza.'}</div>
+          <div class="tiny muted">${sel ? 'Tocca un tuo territorio <b>adiacente</b> per trasferire armate.' : 'Seleziona prima un tuo territorio di partenza.'}</div>
           ${selInfo}
           ${max > 0 ? `<div class="stepper"><input type="range" id="fortify-qty" min="1" max="${max}" value="${q}"><span class="val" id="fortify-val">${q}</span></div>` : ''}
           <button class="btn btn-sm" style="width:100%" id="btn-cancel-mode">Annulla</button>
@@ -818,10 +819,10 @@
               : '<div class="tiny muted" style="margin-top:8px">Nessun nemico adiacente.</div>'}
             ${!st.fortifiedThisTurn ? `<button class="btn btn-sm" style="width:100%;margin-top:10px" id="btn-fortify-mode">🛡️ Fortifica da qui</button>` : ''}`;
         } else if (sel && st.owner[sel] !== p) {
-          attackUI = `<div class="tiny muted" style="margin-top:8px">${myAttackers.length ? 'Attacca da:' : 'Nessun tuo territorio adiacente con 2+ armie.'}</div>
+          attackUI = `<div class="tiny muted" style="margin-top:8px">${myAttackers.length ? 'Attacca da:' : 'Nessun tuo territorio adiacente con 2+ armate.'}</div>
             <div class="target-list">${myAttackers.map(id => `<button class="target-btn friend" data-source="${id}"><span class="dot" style="background:${colorHex(activePlayer().color)}"></span>${esc(A.scope.names[id])}<span class="army">${st.armies[id]}</span></button>`).join('')}</div>`;
         } else if (sel) {
-          attackUI = `<div class="tiny muted" style="margin-top:8px">Servono almeno 2 armie per attaccare.</div>`;
+          attackUI = `<div class="tiny muted" style="margin-top:8px">Servono almeno 2 armate per attaccare.</div>`;
         } else {
           attackUI = `<div class="tiny muted" style="margin-top:8px">Tocca un tuo territorio per attaccare o fortificare.</div>`;
         }
@@ -836,6 +837,14 @@
   function bindActionEvents() {
     const on = (id, fn) => { const el = $(id); if (el) el.onclick = fn; };
     const st = A.state, p = st.current;
+    on('btn-auto-setup', () => {
+      const unclaimed = st.scope.territoryIds.some(id => st.owner[id] === null);
+      const pool = st.scope.territoryIds.filter(id => unclaimed ? st.owner[id] === null : st.owner[id] === st.setupQueue[0]);
+      if (!pool.length) return;
+      const pick = pool.sort(() => Math.random() - 0.5).slice(0, 8)
+        .sort((a, b) => adjacencyOf(b).size - adjacencyOf(a).size)[0];
+      commit({ type: 'SETUP_PLACE', tid: pick });
+    });
     on('reinforce-qty', () => {
       A.reinforceQty = +$('reinforce-qty').value;
       $('reinforce-val').textContent = A.reinforceQty;
@@ -868,7 +877,7 @@
     on('conquer-qty', () => {
       A.conquerQty = +$('conquer-qty').value;
       $('conquer-val').textContent = A.conquerQty;
-      const b = $('btn-conquer'); if (b) b.textContent = `Avanza con ${A.conquerQty} armie`;
+      const b = $('btn-conquer'); if (b) b.textContent = `Avanza con ${A.conquerQty} armate`;
     });
     on('btn-conquer', () => {
       const pc = st.pendingConquest;
@@ -1073,11 +1082,11 @@
       modal(`<button class="close" onclick="document.getElementById('modal-root').innerHTML=''">✕</button>
         <span class="kicker">Regole rapide</span><h3>Come si gioca</h3>
         <ol class="tiny" style="color:#cfd8e6;line-height:1.8;padding-left:20px">
-          <li><b>Piazzamento:</b> distribuisci le armie iniziali sui territori liberi, poi sui tuoi.</li>
+          <li><b>Piazzamento:</b> distribuisci le armate iniziali sui territori liberi, poi sui tuoi.</li>
           <li><b>Rinforzo:</b> ricevi ⌊territori/3⌋ (min 3) + bonus gruppi. Con 5+ carte scambia un set.</li>
-          <li><b>Attacco:</b> fino a 3 dadi contro 2; i dadi più alti vincono, pareggio alla difesa. Dopo la conquista sposta le armie.</li>
-          <li><b>Fortificazione:</b> una volta per turno, sposta armie tra due tuoi territori adiacenti.</li>
-          <li><b>Vittoria:</b> elimina tutti gli avversari oCompleta la missione segreta.</li>
+          <li><b>Attacco:</b> fino a 3 dadi contro 2; i dadi più alti vincono, pareggio alla difesa. Dopo la conquista sposta le armate.</li>
+          <li><b>Fortificazione:</b> una volta per turno, sposta armate tra due tuoi territori adiacenti.</li>
+          <li><b>Vittoria:</b> elimina tutti gli avversari o Completa la missione segreta.</li>
         </ol>
         <button class="btn btn-primary" id="help-full" style="width:100%;margin-top:10px">📜 Apri il tutorial completo</button>`);
       $('help-full').onclick = () => { closeModal(); show('tutorial'); };
