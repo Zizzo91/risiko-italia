@@ -10,8 +10,16 @@
     for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
     return n;
   }
+  const FREE_HEX = '#3b5573';
+  const FREE_ZONES = ['#3b5573', '#435f7e', '#36506b', '#466382', '#3d5976', '#405c78'];
+  const measureCtx = document.createElement('canvas').getContext('2d');
+  function textWidthPx(text, px) {
+    measureCtx.font = `700 ${px}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+    return measureCtx.measureText(text).width;
+  }
+
   function colorOf(state, owner) {
-    if (owner === null || owner === undefined) return '#22314a';
+    if (owner === null || owner === undefined) return FREE_HEX;
     const p = state.players[owner];
     return (root.RisikoEngine.PLAYER_COLORS.find(c => c.id === (p && p.color)) || { hex: '#94a3b8' }).hex;
   }
@@ -26,6 +34,7 @@
     let labelNodes = new Map();
     let badgeNodes = new Map();
     let seaIcons = [];
+    let freeTint = new Map();
     let unit = 1;
 
     const gSea = el('g', { class: 'layer-sea' });
@@ -43,8 +52,10 @@
       const offX = (w - vb[2] * scale) / 2, offY = (h - vb[3] * scale) / 2;
       for (const ic of seaIcons) ic.setAttribute('font-size', (10 * unit).toFixed(2));
       const dense = scope && scope.level === 'comuni';
-      const badgePx = dense ? 9 : 11;
-      const fontData = (dense ? 10 : 11) * unit;
+      const compact = w < 500;
+      const badgePx = dense ? (compact ? 7.5 : 9.5) : 11;
+      const fontPx = dense ? (compact ? 8.5 : 9.5) : 11;
+      const fontData = fontPx * unit;
       const overlap = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
       const occupied = [];
       const badgeBoxes = [];
@@ -69,7 +80,7 @@
           const sy = offY + (t.label[1] - vb[1]) * scale;
           // Include anche lo spazio dell'etichetta sottostante: nessun'altra
           // etichetta deve finire sopra il badge di questo territorio.
-          badgeBoxes.push({ id: t.id, box: [sx - badgePx - 1, sy - badgePx * 2.95, sx + badgePx + 1, sy + 7] });
+          badgeBoxes.push({ id: t.id, box: [sx - badgePx - 1, sy - badgePx * 2.95, sx + badgePx + 1, sy + fontPx / 2 + 2] });
         }
       }
 
@@ -85,8 +96,8 @@
         lb.setAttribute('font-size', fontData.toFixed(2));
         const sx = offX + (t.label[0] - vb[0]) * scale;
         const sy = offY + (t.label[1] - vb[1]) * scale;
-        const tw = t.name.length * (dense ? 5.6 : 6.3) + 6;
-        const th = dense ? 13 : 15;
+        const tw = textWidthPx(t.name, fontPx) + 5;
+        const th = fontPx + 4;
         const box = [sx - tw / 2, sy - th / 2, sx + tw / 2, sy + th / 2];
         const show = sx > -20 && sx < w + 20 && sy > -10 && sy < h + 10 &&
           (hl.sel === t.id || (
@@ -98,12 +109,26 @@
       }
     }
 
+    // Adatta il viewBox base al rapporto del palco: niente fasce vuote ai lati
+    // e scala identica sui due assi.
+    function fitBase() {
+      if (!scope) return;
+      const ratio = (svg.clientWidth || 1000) / Math.max(1, svg.clientHeight || 760);
+      let [x, y, w, h] = scope.viewBox;
+      if (w / h < ratio) { const nw = h * ratio; x -= (nw - w) / 2; w = nw; }
+      else { const nh = w / ratio; y -= (nh - h) / 2; h = nh; }
+      base = [x, y, w, h];
+      vb = base.slice();
+    }
+
     function setScope(sc) {
       scope = sc;
       base = sc.viewBox.slice();
       vb = base.slice();
       gSea.replaceChildren(); gTerr.replaceChildren(); gLabel.replaceChildren(); gBadge.replaceChildren();
       nodeById = new Map(); labelNodes = new Map(); badgeNodes = new Map(); seaIcons = [];
+      freeTint = new Map();
+      (sc.groups || []).forEach((g, i) => g.members.forEach(m => freeTint.set(m, FREE_ZONES[i % FREE_ZONES.length])));
 
       // Ponti marittimi
       for (const [a, b] of (sc.sea || [])) {
@@ -120,10 +145,13 @@
       for (const t of sc.territories) {
         const path = el('path', {
           d: t.d, class: 'terr', 'data-id': t.id,
-          fill: '#22314a',
-          stroke: sc.level === 'comuni' ? 'rgba(226,183,101,.55)' : 'rgba(226,183,101,.32)',
+          fill: FREE_HEX,
+          stroke: sc.level === 'comuni' ? 'rgba(235,196,124,.62)' : 'rgba(235,196,124,.36)',
           'stroke-linejoin': 'round'
         });
+        const tip = el('title', {});
+        tip.textContent = t.name;
+        path.append(tip);
         gTerr.append(path);
         nodeById.set(t.id, path);
 
@@ -142,6 +170,7 @@
       // Z-order: piccoli territori sopra i grandi per essere cliccabili
       const sorted = sc.territories.slice().sort((a, b) => b.area - a.area);
       for (const t of sorted) gTerr.append(nodeById.get(t.id));
+      fitBase();
       applyViewBox();
     }
 
@@ -155,8 +184,8 @@
       for (const t of scope.territories) {
         const owner = state.owner[t.id];
         const path = nodeById.get(t.id);
-        path.setAttribute('fill', colorOf(state, owner));
-        path.setAttribute('fill-opacity', owner === null ? '.78' : '.86');
+        path.setAttribute('fill', owner === null ? (freeTint.get(t.id) || FREE_HEX) : colorOf(state, owner));
+        path.setAttribute('fill-opacity', owner === null ? '.95' : '.92');
         path.classList.toggle('sel', hl.sel === t.id);
         path.classList.toggle('target', targets.has(t.id));
         path.classList.toggle('friend', friends.has(t.id));
@@ -195,7 +224,14 @@
       if (vb[2] > base[2] + padX) vb[0] = base[0] - (vb[2] - base[2]) / 2;
       if (vb[3] > base[3] + padY) vb[1] = base[1] - (vb[3] - base[3]) / 2;
     }
-    function fit() { vb = base.slice(); applyViewBox(); }
+    function fit() { fitBase(); applyViewBox(); }
+    if (typeof ResizeObserver !== 'undefined') {
+      new ResizeObserver(() => {
+        if (!scope) return;
+        const atFit = Math.abs(vb[2] - base[2]) < base[2] * 0.002;
+        if (atFit) { fitBase(); applyViewBox(); }
+      }).observe(svg);
+    }
     function focus(id) {
       const t = scope && scope.territories.find(x => x.id === id);
       if (!t) return;
