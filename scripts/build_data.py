@@ -119,11 +119,18 @@ def geometry_rings(geom: dict) -> list[list[int]]:
 
 
 def geometry_coords(geom: dict, arcs: list) -> list[list[tuple[float, float]]]:
+    """Ricostruisce gli anelli rispettando gli archi invertiti (~i) del TopoJSON.
+
+    Senza invertire gli archi negativi i confini non si chiudono e tra i
+    poligoni vicini si aprono fessure triangolari (spazi di sfondo vuoti).
+    """
+    raw = geom["arcs"]
+    ring_indices = raw if geom["type"] == "Polygon" else [r for poly in raw for r in poly]
     rings = []
-    for ring in geometry_rings(geom):
+    for ring in ring_indices:
         pts = []
         for idx in ring:
-            a = arcs[idx]
+            a = arcs[idx] if idx >= 0 else arcs[~idx][::-1]
             pts.extend(a if not pts else a[1:])
         rings.append(pts)
     return rings

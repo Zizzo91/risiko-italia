@@ -185,7 +185,7 @@
         const owner = state.owner[t.id];
         const path = nodeById.get(t.id);
         path.setAttribute('fill', owner === null ? (freeTint.get(t.id) || FREE_HEX) : colorOf(state, owner));
-        path.setAttribute('fill-opacity', owner === null ? '.95' : '.92');
+        path.setAttribute('fill-opacity', '1');
         path.classList.toggle('sel', hl.sel === t.id);
         path.classList.toggle('target', targets.has(t.id));
         path.classList.toggle('friend', friends.has(t.id));
